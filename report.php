@@ -11,6 +11,15 @@ $rows = $pdo->query(
      ORDER BY units DESC'
 )->fetchAll();
 
+$topItems = $pdo->query(
+    'SELECT e.code, e.name, SUM(li.quantity) AS borrowed
+     FROM equipment e
+     JOIN loan_items li ON li.equipment_id = e.id
+     GROUP BY e.id, e.code, e.name
+     ORDER BY borrowed DESC
+     LIMIT 5'
+)->fetchAll();
+
 $title = 'Laporan Mengikut Kategori';
 require __DIR__ . '/header.php';
 ?>
@@ -24,4 +33,17 @@ require __DIR__ . '/header.php';
     </tr>
     <?php endforeach; ?>
 </table>
+
+<h2 class="h4 mt-4">Lima Peralatan Paling Banyak Dipinjam</h2>
+<table class="table">
+    <tr><th>Kod</th><th>Nama</th><th>Jumlah Dipinjam</th></tr>
+    <?php foreach ($topItems as $item): ?>
+    <tr>
+        <td><?= escape($item['code']) ?></td>
+        <td><?= escape($item['name']) ?></td>
+        <td><?= $item['borrowed'] ?></td>
+    </tr>
+    <?php endforeach; ?>
+</table>
+
 <?php require __DIR__ . '/footer.php'; ?>
